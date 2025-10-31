@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurateur de pistolet à mastic :</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            padding-bottom: 60px; /* Ajout d'un padding pour laisser de la place au footer fixe */
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        header img {
+            height: 50px;
+        }
+        .centered-message {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        /* Style spécifique pour centrer l'image du holder */
+        #holderQuestionImage {
+            display: block; /* Rend l'image un élément de bloc */
+            margin: 20px auto; /* Centre l'image horizontalement et ajoute une marge */
+            max-width: 100%; /* S'assure que l'image ne dépasse pas son conteneur */
+            height: auto; /* Maintient le ratio de l'image */
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .button-group button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #f0f0f0;
+        }
+        .button-group button:hover {
+            background-color: #e0e0e0;
+        }
+        .platform-buttons, .usage-buttons, .part-selection-buttons-container {
+            display: none; /* Hidden by default, will be shown by JS */
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .platform-button-container, .usage-button-container, .holder-button-container {
+            text-align: center;
+        }
+        .platform-button-container img, .usage-button-container img, .holder-button-container img {
+            max-width: 150px;
+            display: block;
+            margin: 10px auto;
+            visibility: hidden; /* Hidden by default */
+        }
+        table {
+            max-width: 90%; /* Empêche le tableau d'occuper toute la largeur */
+            border-collapse: collapse;
+            margin: 20px auto; /* Centre le tableau horizontalement */
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .hidden {
+            display: none !important; /* Ajout de !important pour assurer la priorité */
+        }
+        .machine-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 5px;
+        }
+        .machine-column img {
+            max-width: 100px;
+            height: auto;
+        }
+        .piston-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .piston-info img {
+            max-width: 50px; /* Adjust size for piston images */
+            height: auto;
+        }
+        .copy-button {
+            background-color: #4CAF50; /* Green */
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .copy-button:hover {
+            background-color: #45a049;
+        }
+        .holder-description {
+            color: red;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 10px;
+            display: none;
+        }
+        .part-buttons button.active {
+            background-color: green;
+            color: white;
+        }
+        .holder-buttons button.active {
+            background-color: green;
+            color: white;
+        }
+        .large-text-blue {
+            font-size: 1.2em;
+            color: blue;
+        }
+        /* Style pour le bouton Sommaire */
+        .bottom-left-fixed-button {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background-color: #007bff; /* Bleu */
+            color: white;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s ease;
+            z-index: 1000;
+        }
+        .bottom-left-fixed-button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="https://www.makita.fr/">
+            <img src="https://www.makita.fr/data/pam/public/makita_logo3.png" alt="Makita Logo">
+        </a>
+        <a href="https://mymakita.sharepoint.com/:u:/r/sites/PartageMakita/SitePages/Home.aspx?csf=1&web=1&e=iBfNrh">
+            <img src="https://mymakita.sharepoint.com/sites/PartageMakita/_api/siteiconmanager/getsitelogo?type=%271%27&hash=638827178173734748" alt="MyMakita Logo">
+        </a>
+    </header>
+
+    <h1 class="centered-message">Configurateur de pistolet à mastic :</h1>
+    <p class="centered-message">Quel est le choix du client :</p>
+
+    <div class="button-group">
+        <button onclick="showPlatformSelection()">Pistolet selon la plateforme batterie</button>
+        <button onclick="showUsageSelection()">Kit complet selon l'utilisation voulue</button>
+        <button onclick="showPartSelection()">Quelle pièce changer sur le pistolet à mastic ?</button>
+    </div>
+
+    <div id="platformSelection" class="platform-buttons">
+        <div class="platform-button-container">
+            <button id="btn12VCXT" onmouseover="showImage(this, 'https://fi.makitamedia.com/images/3_Makita/301_machines/3011_a_GS1/30120_JPG_zoom/197396-9_C2L0.jpg')" onmouseout="hideImage(this)">12V CXT</button>
+            <img src="" alt="12V CXT" class="platform-image hidden">
+        </div>
+        <div class="platform-button-container">
+            <button id="btn18VLXT" onmouseover="showImage(this, 'https://fi.makitamedia.com/images/3_Makita/301_machines/3011_a_GS1/30120_JPG_zoom/196235-0_C2L0.jpg')" onmouseout="hideImage(this)">18V LXT</button>
+            <img src="" alt="18V LXT" class="platform-image hidden">
+        </div>
+        <div class="platform-button-container">
+            <button id="btn40VXGT" onmouseover="showImage(this, 'https://fi.makitamedia.com/images/3_Makita/301_machines/3011_a_GS1/30120_JPG_zoom/191B36-3_C2L0.jpg')" onmouseout="hideImage(this)">40V XGT</button>
+            <img src="" alt="40V XGT" class="platform-image hidden">
+        </div>
+    </div>
+
+    <div id="machineTable" class="hidden"></div>
+
+    <div id="usageSelection" class="usage-buttons">
+        <div class="usage-button-container">
+            <button onmouseover="showImage(this, 'https://www.voletshop.fr/67380-medium_default/4601010TRZ-Cartouche-de-Silicone-TRANSLUCIDE-pour-pose-menuiserie.jpg')" onmouseout="hideImage(this)" onclick="showCartoucheOptions()">Cartouche mastic</button>
+            <img src="" alt="Cartouche mastic" class="usage-image hidden">
+        </div>
+        <div class="usage-button-container">
+            <button onmouseover="showImage(this, 'https://images1.setin.fr/1024x1024/SET_60576__.jpg')" onmouseout="hideImage(this)" onclick="showBoudinPocheOptions()">Boudin/poche</button>
+            <img src="" alt="Boudin/poche" class="usage-image hidden">
+        </div>
+        <div class="usage-button-container">
+            <button onmouseover="showImage(this, 'https://i.ibb.co/SX9PxxpB/image.png')" onmouseout="hideImage(this)" onclick="showSceauVracOptions()">Sceau/vrac</button>
+            <img src="" alt="Sceau/vrac" class="usage-image hidden">
+        </div>
+    </div>
+
+    <p id="kitsMessage" class="centered-message hidden">Tous nos kits ci-dessous se montent sur tous nos pistolets à mastic</p>
+    <div id="usageOptions" class="hidden"></div>
+
+
+    <div id="partSelection" class="hidden">
+        <p class="centered-message large-text-blue">Quelle pièce changer sur le pistolet à mastic ?</p>
+        <p class="centered-message">Tout dépend la configuration de l'utilisateur !</p>
+        <p class="centered-message">Le client utilise :</p>
+        <div id="partSelectionButtons" class="button-group part-selection-buttons-container">
+            <button onclick="handlePartButtonClick(this, 'Cartouche')">Cartouche</button>
+            <button onclick="handlePartButtonClick(this, 'Poche/boudin')">Poche/boudin</button>
+            <button onclick="handlePartButtonClick(this, 'Sceau/vrac')">Sceau/vrac</button>
+            <button onclick="handlePartButtonClick(this, '196351-8 - Type A [Ø51mm 300mL]')">196351-8 - Type A [Ø51mm 300mL]</button>
+            <button onclick="handlePartButtonClick(this, '1911T4-0 - Type B [Ø51mm 600mL]')">1911T4-0 - Type B [Ø51mm 600mL]</button>
+            <button onclick="handlePartButtonClick(this, '197195-9 - Type C [Ø65mm 800mL]')">197195-9 - Type C [Ø65mm 800mL]</button>
+            <button onclick="handlePartButtonClick(this, '1911T5-8 - Type D [Ø51mm 400mL]')">1911T5-8 - Type D [Ø51mm 400mL]</button>
+        </div>
+        <img id="holderQuestionImage" src="https://i.ibb.co/LXh9w4Fq/mais-quel-holder.png" alt="Mais quel holder ?" class="centered-message hidden">
+        <p id="identifyHolderMessage" class="centered-message hidden">Nous devons identifier le "holder" pour connaître les pièces qui compose l'ensemble :</p>
+        <div id="holderButtons" class="button-group holder-buttons hidden"></div>
+        <p id="holderDescription" class="holder-description hidden"></p>
+        <div id="partDetailsTable" class="hidden"></div>
+    </div>
+    
+    <a href="https://partage-support-technique.github.io/sommaire/" class="bottom-left-fixed-button">Sommaire</a>
+
+    <script>
+        const imageRatioDivider = 3; // To divide the image size by 3
+
+        const pistonImages = {
+            "Piston A": "https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/3048_PNG_web/142071-2_C1C0.png",
+            "Piston B": "https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/30410_JPG_zoom/142072-0_C1C0.jpg",
+            "Piston C": "https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/30410_JPG_zoom/123221-8_C1C0.jpg",
+            "Piston D": "https://cdn11.bigcommerce.com/s-y8zmpv9/images/stencil/500x659/products/14717/59148/143221-2_-_PISTON_D_CPL_-_XGC01_-_Makita__49834-NWM__37424.1677508996.jpg",
+            "Piston E": "https://kunihamonet.com/upload/save_image/makita/item/143222-0.jpg",
+            "Piston F": "https://nl.makitamedia.com/afbeeldingen/100_Makita/101_accessoires_verbruiksartikelen/101_1_product/JPG_product/141C73-3_C2R0.jpg",
+        };
+
+        const partDetails = {
+            "Holder joint A": { img: "https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/30410_JPG_zoom/454223-6_C2L0.jpg", ref: "454223-6" },
+            "Holder joint B": { img: "https://fi.makitamedia.com/images/.imagethumbcache/0effc99f3f3ecf35771f5eb98bff3ba3.jpg", ref: "312D41-1" },
+            "Holder joint C": { img: "https://cdn11.bigcommerce.com/s-y8zmpv9/images/stencil/1280x1280/products/10145/10390/makita4559524holderjointcxgc01authenticoempart__56409.1709767835.jpg", ref: "455952-4" },
+            "Holder joint C complete (Holder joint C + Plate)": { img: "https://i.ibb.co/Lz66PzQx/IMG20250623142230-2.jpg", ref: "143223-8" },
+            "Plate": { img: "https://cdn11.bigcommerce.com/s-y8zmpv9/images/stencil/500x659/products/15019/58334/346649-5_-_PLATE_-_LXGC01_-_Makita_3__47377.1667914423.jpg", ref: "346649-5" },
+            "Short rod (42)": { img: "https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/30410_JPG_zoom/142041-1_C1C0.jpg", ref: "142041-1" },
+            "Long rod (64)": { img: "https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/30410_JPG_zoom/142042-9_C1C0.jpg", ref: "142042-9" },
+            "Black rod (53)": { img: "https://i.ibb.co/FLJnN5RJ/IMG20250623143521-2.jpg", ref: "143220-4" },
+            "Piston A": { img: "https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/30410_JPG_zoom/142071-2_C1C0.jpg", ref: "142071-2" },
+            "Piston B": { img: "https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/30410_JPG_zoom/142072-0_C1C0.jpg", ref: "142072-0" },
+            "Piston C": { img: "https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/30410_JPG_zoom/123221-8_C1C0.jpg", ref: "123221-8" },
+            "Piston D": { img: "https://cdn11.bigcommerce.com/s-y8zmpv9/images/stencil/500x659/products/14717/59148/143221-2_-_PISTON_D_CPL_-_XGC01_-_Makita__49834-NWM__37424.1677508996.jpg", ref: "143221-2" },
+            "Piston E": { img: "https://kunihamonet.com/upload/save_image/makita/item/143222-0.jpg", ref: "143222-0" },
+            "Holder A": { img: "https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/30410_JPG_zoom/454275-7_C1C0.jpg", ref: "454275-7" },
+            "Holder B": { img: "https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/30410_JPG_zoom/141M10-7_C1C0.jpg", ref: "141M10-7" },
+            "Holder C": { img: "https://cdn11.bigcommerce.com/s-y8zmpv9/images/stencil/1280x1280/products/10144/66207/makita4559516holdercxgc01authenticoempart_NWM2__48875.1709758406.jpg", ref: "455951-6" },
+            "Holder D": { img: "https://i.ibb.co/rR56N99N/image.png", ref: "141M11-5" },
+            "Rubber ring for holder joint B": { img: "https://www.verkter.com/media/catalog/product/7/5/75159_p1_1.jpg", ref: "424547-4" },
+            "Rubber ring for holder joint C": { img: "https://www.verkter.com/media/catalog/product/7/5/75159_p1_1.jpg", ref: "424732-9" },
+            "Nozzle for holder joint B": { img: "https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/30410_JPG_zoom/454226-0_C1C0.jpg", ref: "454226-0" },
+            "Nozzle for holder joint C": { img: "https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/30410_JPG_zoom/454226-0_C1C0.jpg", ref: "455960-5" },
+            "Cartouche": { img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREiEJTzesxCAd_MIm7T9q19KHHMTGCkBlyKQ&s", ref: "" },
+            "Poche/boudin": { img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTHpyVrzCtTJVJk4r0j4k9Efm9ZDc5zQviUAg&s", ref: "" },
+            "Sceau/vrac": { img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREH5BqKfJRYZihFC8raTQbU0EhSjxECKKSOA&s", ref: "" }
+        };
+
+
+        function showImage(button, imageUrl) {
+            const imgElement = button.nextElementSibling;
+            if (imgElement && (imgElement.classList.contains('platform-image') || imgElement.classList.contains('usage-image') || imgElement.classList.contains('holder-image'))) {
+                imgElement.src = imageUrl;
+                imgElement.style.visibility = 'visible';
+                imgElement.classList.remove('hidden');
+            }
+        }
+
+        function hideImage(button) {
+            const imgElement = button.nextElementSibling;
+            if (imgElement) {
+                imgElement.style.visibility = 'hidden';
+                imgElement.classList.add('hidden');
+            }
+        }
+
+        function hideAllSections() {
+            document.getElementById('platformSelection').style.display = 'none';
+            document.getElementById('usageSelection').style.display = 'none';
+            document.getElementById('partSelection').classList.add('hidden');
+            document.getElementById('machineTable').classList.add('hidden');
+            document.getElementById('kitsMessage').classList.add('hidden');
+            document.getElementById('usageOptions').classList.add('hidden');
+            document.getElementById('holderQuestionImage').classList.add('hidden'); // This line is crucial
+            document.getElementById('identifyHolderMessage').classList.add('hidden');
+            document.getElementById('holderButtons').classList.add('hidden');
+            document.getElementById('holderDescription').classList.add('hidden');
+            document.getElementById('partDetailsTable').classList.add('hidden');
+        }
+
+        function showPlatformSelection() {
+            hideAllSections();
+            document.getElementById('platformSelection').style.display = 'flex';
+            document.querySelectorAll('.platform-image').forEach(img => img.classList.add('hidden'));
+            // Ensure machineTable is explicitly hidden when platform selection is initiated
+            document.getElementById('machineTable').classList.add('hidden');
+        }
+
+        function showUsageSelection() {
+            hideAllSections();
+            document.getElementById('usageSelection').style.display = 'flex';
+            document.getElementById('kitsMessage').classList.remove('hidden');
+            document.getElementById('usageOptions').classList.remove('hidden');
+            document.querySelectorAll('.usage-image').forEach(img => img.classList.add('hidden'));
+        }
+
+        function showPartSelection() {
+            hideAllSections();
+            document.getElementById('partSelection').classList.remove('hidden');
+            document.getElementById('partSelectionButtons').style.display = 'flex';
+            resetPartButtons();
+        }
+
+        function resetPartButtons() {
+            document.querySelectorAll('.part-selection-buttons-container button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('holderQuestionImage').classList.add('hidden'); // Also hides it
+            document.getElementById('identifyHolderMessage').classList.add('hidden');
+            document.getElementById('holderButtons').classList.add('hidden');
+            document.getElementById('holderDescription').classList.add('hidden');
+            document.getElementById('partDetailsTable').classList.add('hidden');
+        }
+
+        function handlePartButtonClick(button, type) {
+            document.querySelectorAll('.part-selection-buttons-container button').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            document.getElementById('partDetailsTable').classList.add('hidden');
+
+            if (type === 'Cartouche' || type === 'Poche/boudin' || type === 'Sceau/vrac') {
+                document.getElementById('holderQuestionImage').classList.remove('hidden');
+                document.getElementById('identifyHolderMessage').classList.remove('hidden');
+                document.getElementById('holderButtons').classList.remove('hidden');
+                document.getElementById('holderDescription').classList.add('hidden');
+                displayHolderButtons(type);
+            } else {
+                document.getElementById('holderQuestionImage').classList.add('hidden');
+                document.getElementById('identifyHolderMessage').classList.add('hidden');
+                document.getElementById('holderButtons').classList.add('hidden');
+                document.getElementById('holderDescription').classList.add('hidden');
+                displaySpecificPartTable(type);
+            }
+        }
+
+        function displayHolderButtons(type) {
+            const holderButtonsDiv = document.getElementById('holderButtons');
+            holderButtonsDiv.innerHTML = '';
+            holderButtonsDiv.classList.remove('hidden');
+            document.getElementById('holderDescription').classList.add('hidden');
+            document.getElementById('partDetailsTable').classList.add('hidden');
+
+            let holders = [];
+            if (type === 'Cartouche') {
+                holders = ['Holder A', 'Holder B', 'Holder C', 'Holder D'];
+            } else if (type === 'Poche/boudin') {
+                holders = ['Holder B', 'Holder C', 'Holder D'];
+            } else if (type === 'Sceau/vrac') {
+                holders = ['Holder B', 'Holder D'];
+            }
+
+            holders.forEach(holder => {
+                const holderData = partDetails[holder];
+                const buttonContainer = document.createElement('div');
+                buttonContainer.classList.add('holder-button-container');
+
+                const button = document.createElement('button');
+                button.textContent = holder;
+                button.onclick = () => handleHolderClick(button, holder, type);
+                button.onmouseover = () => showImage(button, holderData.img);
+                button.onmouseout = () => hideImage(button);
+
+                const img = document.createElement('img');
+                img.src = "";
+                img.alt = holder;
+                img.classList.add('holder-image', 'hidden');
+
+                buttonContainer.appendChild(button);
+                buttonContainer.appendChild(img);
+                holderButtonsDiv.appendChild(buttonContainer);
+            });
+        }
+
+        function handleHolderClick(button, holderType, currentSelectionType) {
+            document.querySelectorAll('.holder-buttons button').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            document.getElementById('partDetailsTable').classList.add('hidden');
+
+            let description = '';
+            if (holderType === 'Holder A') {
+                description = "Le holder A est reconnaissable car le cylindre est noir est ouvert (on peut voir la cartouche), voir aperçu en glissant la souris sur les boutons Holder A, B, C, D";
+                displayPartDetailsTable(holderType, currentSelectionType);
+            } else if (holderType === 'Holder B') {
+                description = "Le holder B est reconnaissable car le cylindre est fermé, gris, le logo MAKITA représente 1/3 de la longueur totale du cylindre, voir aperçu en glissant la souris sur les boutons Holder A, B, C, D";
+                displayPartDetailsTable(holderType, currentSelectionType);
+            } else if (holderType === 'Holder C') {
+                description = "Le holder C est reconnaissable car le cylindre est fermé, noir, voir aperçu en glissant la souris sur les boutons Holder A, B, C, D";
+                displayPartDetailsTable(holderType, currentSelectionType);
+            } else if (holderType === 'Holder D') {
+                description = "Le holder D est reconnaissable car le cylindre est fermé, gris, le logo MAKITA représente 2/3 de la longueur totale du cylindre, voir aperçu en glissant la souris sur les boutons Holder A, B, C, D";
+                displayPartDetailsTable(holderType, currentSelectionType);
+            }
+            document.getElementById('holderDescription').textContent = description;
+            document.getElementById('holderDescription').classList.remove('hidden');
+        }
+
+        function displayPartDetailsTable(holderType, currentSelectionType) {
+            const tableDiv = document.getElementById('partDetailsTable');
+            tableDiv.innerHTML = '';
+            tableDiv.classList.remove('hidden');
+
+            let data = [];
+            if (holderType === 'Holder A') {
+                data = [
+                    ["Contenance", "300mL"],
+                    ["Plaque (plate)", "Plate"],
+                    ["Holder joint A (bague à visser)", "Holder joint A"],
+                    ["Rod (crémaillère 42 dents)", "Short rod (42)"],
+                    ["Piston A (cylindre)", "Piston A"],
+                    ["Holder", "Holder A"]
+                ];
+            } else if (holderType === 'Holder D') {
+                data = [
+                    ["Contenance", "400mL"],
+                    ["Plaque (plate)", "Plate"],
+                    ["Holder joint B (bague à visser)", "Holder joint B"],
+                    ["Rod (crémaillère 42 dents)", "Short rod (42)"],
+                    ["Piston", "Piston A"],
+                    ["Holder D (cylindre)", "Holder D"],
+                    ["Holder joint B (bague à visser au bout du cylindre)", "Holder joint B"]
+                ];
+                if (currentSelectionType === 'Poche/boudin') {
+                    data[4][1] = "Piston B";
+                } else if (currentSelectionType === 'Sceau/vrac') {
+                    data[4][1] = "Piston C";
+                }
+
+                if (currentSelectionType === 'Poche/boudin' || currentSelectionType === 'Sceau/vrac') {
+                    data.push(
+                        ["Joint pour buse type B", "Rubber ring for holder joint B"],
+                        ["Buse type B", "Nozzle for holder joint B"]
+                    );
+                }
+
+            } else if (holderType === 'Holder B') {
+                data = [
+                    ["Contenance", "600mL"],
+                    ["Plaque (plate)", "Plate"],
+                    ["Holder joint B (bague à visser)", "Holder joint B"],
+                    ["Rod (crémaillère 64 dents)", "Long rod (64)"],
+                    ["Piston", "Piston A"],
+                    ["Holder B (cylindre)", "Holder B"],
+                    ["Holder joint B (au bout du cylindre)", "Holder joint B"]
+                ];
+
+                if (currentSelectionType === 'Poche/boudin') {
+                    data[4][1] = "Piston B";
+                } else if (currentSelectionType === 'Sceau/vrac') {
+                    data[4][1] = "Piston C";
+                }
+
+                if (currentSelectionType === 'Poche/boudin' || currentSelectionType === 'Sceau/vrac') {
+                    data.push(
+                        ["Joint pour buse type B", "Rubber ring for holder joint B"],
+                        ["Buse type B", "Nozzle for holder joint B"]
+                    );
+                }
+
+            } else if (holderType === 'Holder C') {
+                data = [
+                    ["Contenance", "800mL"],
+                    ["Holder joint C avec plaque (bague à visser)", "Holder joint C complete (Holder joint C + Plate)"],
+                    ["Black rod (crémaillère 53 dents)", "Black rod (53)"],
+                    ["Piston", "Piston D"],
+                    ["Holder C (cylindre)", "Holder C"],
+                    ["Holder joint C (au bout du cylindre à visser)", "Holder joint C"]
+                ];
+                if (currentSelectionType === 'Poche/boudin') {
+                    data[3][1] = "Piston E";
+                    data.push(
+                        ["Joint pour buse type C", "Rubber ring for holder joint C"],
+                        ["Buse type C", "Nozzle for holder joint C"]
+                    );
+                }
+            }
+
+
+            const table = document.createElement('table');
+            const tbody = document.createElement('tbody');
+
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                const td1 = document.createElement('td');
+                td1.textContent = row[0];
+                tr.appendChild(td1);
+
+                const td2 = document.createElement('td');
+                if (Array.isArray(row[1])) {
+                    row[1].forEach(pistonName => {
+                        const pistonInfoDiv = document.createElement('div');
+                        pistonInfoDiv.classList.add('piston-info');
+                        const img = document.createElement('img');
+                        img.src = pistonImages[pistonName];
+                        img.style.width = '50px';
+                        img.style.height = 'auto';
+                        pistonInfoDiv.appendChild(img);
+                        pistonInfoDiv.innerHTML += `<span>${pistonName}</span>`;
+                        td2.appendChild(pistonInfoDiv);
+                    });
+                } else if (partDetails[row[1]]) {
+                    const img = document.createElement('img');
+                    img.src = partDetails[row[1]].img;
+                    img.style.width = '50px';
+                    img.style.height = 'auto';
+                    td2.appendChild(img);
+                    td2.innerHTML += `<br>${partDetails[row[1]].ref}`;
+                } else {
+                    td2.textContent = row[1];
+                }
+                tr.appendChild(td2);
+                tbody.appendChild(tr);
+            });
+            table.appendChild(tbody);
+            tableDiv.appendChild(table);
+        }
+
+        function displaySpecificPartTable(partType) {
+            const tableDiv = document.getElementById('partDetailsTable');
+            tableDiv.innerHTML = '';
+            tableDiv.classList.remove('hidden');
+
+            let data = [];
+
+            if (partType === '196351-8 - Type A [Ø51mm 300mL]') {
+                data = [
+                    ["Contenance", "300mL"],
+                    ["Plaque (plate)", "Plate"],
+                    ["Holder joint A (bague à visser)", "Holder joint A"],
+                    ["Rod (crémaillère 42 dents)", "Short rod (42)"],
+                    ["Piston A (cylindre)", "Piston A"],
+                    ["Holder", "Holder A"]
+                ];
+            } else if (partType === '1911T4-0 - Type B [Ø51mm 600mL]') {
+                data = [
+                    ["Contenance", "600mL"],
+                    ["Plaque (plate)", "Plate"],
+                    ["Holder joint B (bague à visser)", "Holder joint B"],
+                    ["Rod (crémaillère 64 dents)", "Long rod (64)"],
+                    ["Piston", ["Piston A", "Piston B", "Piston C"]],
+                    ["Holder B (cylindre)", "Holder B"],
+                    ["Holder joint B (au bout du cylindre)", "Holder joint B"],
+                    ["Joint pour buse type B", "Rubber ring for holder joint B"],
+                    ["Buse type B", "Nozzle for holder joint B"]
+                ];
+            } else if (partType === '197195-9 - Type C [Ø65mm 800mL]') {
+                data = [
+                    ["Contenance", "800mL"],
+                    ["Holder joint C avec plaque (bague à visser)", "Holder joint C complete (Holder joint C + Plate)"],
+                    ["Black rod (crémaillère 53 dents)", "Black rod (53)"],
+                    ["Piston", ["Piston C", "Piston D", "Piston E"]],
+                    ["Holder C (cylindre)", "Holder C"],
+                    ["Holder joint C (au bout du cylindre à visser)", "Holder joint C"],
+                    ["Joint pour buse type C", "Rubber ring for holder joint C"],
+                    ["Buse type C", "Nozzle for holder joint C"]
+                ];
+            } else if (partType === '1911T5-8 - Type D [Ø51mm 400mL]') {
+                data = [
+                    ["Contenance", "400mL"],
+                    ["Plaque (plate)", "Plate"],
+                    ["Holder joint B (bague à visser)", "Holder joint B"],
+                    ["Rod (crémaillère 42 dents)", "Short rod (42)"],
+                    ["Piston", ["Piston A", "Piston B", "Piston C"]],
+                    ["Holder D (au bout du cylindre à visser)", "Holder D"],
+                    ["Holder joint B (bague à visser au bout du cylindre)", "Holder joint B"],
+                    ["Joint pour buse type B", "Rubber ring for holder joint B"],
+                    ["Buse type B", "Nozzle for holder joint B"]
+                ];
+            }
+
+            const table = document.createElement('table');
+            const tbody = document.createElement('tbody');
+
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                const td1 = document.createElement('td');
+                td1.textContent = row[0];
+                tr.appendChild(td1);
+
+                const td2 = document.createElement('td');
+                if (Array.isArray(row[1])) {
+                    row[1].forEach(pistonName => {
+                        const pistonInfoDiv = document.createElement('div');
+                        pistonInfoDiv.classList.add('piston-info');
+                        const img = document.createElement('img');
+                        img.src = pistonImages[pistonName];
+                        img.style.width = '50px';
+                        img.style.height = 'auto';
+                        pistonInfoDiv.appendChild(img);
+                        pistonInfoDiv.innerHTML += `<span>${pistonName}</span>`;
+                        td2.appendChild(pistonInfoDiv);
+                    });
+                } else if (partDetails[row[1]]) {
+                    const img = document.createElement('img');
+                    img.src = partDetails[row[1]].img;
+                    img.style.width = '50px';
+                    img.style.height = 'auto';
+                    td2.appendChild(img);
+                    td2.innerHTML += `<br>${partDetails[row[1]].ref}`;
+                } else {
+                    td2.textContent = row[1];
+                }
+                tr.appendChild(td2);
+                tbody.appendChild(tr);
+            });
+            table.appendChild(tbody);
+            tableDiv.appendChild(table);
+        }
+
+        // --- Machine Specific Functions ---
+        function showCXT12V() {
+            const tableDiv = document.getElementById('machineTable');
+            tableDiv.classList.remove('hidden');
+            const holderAData = partDetails['Holder A'];
+            const holderBData = partDetails['Holder B'];
+
+            tableDiv.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>CG100DSAEA</th>
+                            <th>CG100DSAEB</th>
+                            <th>CG100DZA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Visuel</td>
+                            <td> <img src="https://fi.makitamedia.com/images/3_Makita/301_machines/3011_a_GS1/30120_JPG_zoom/CG100DSAEA_C2L0.jpg" style="width: 200px; height: auto;">
+                            <td> <img src="https://fi.makitamedia.com/images/3_Makita/301_machines/3011_a_GS1/30120_JPG_zoom/CG100DSAEB_C2L0.jpg" style="width: 200px; height: auto;">
+                            <td> <img src="https://fi.makitamedia.com/images/3_Makita/301_machines/3011_a_GS1/30120_JPG_zoom/CG100DZA_C2L0.jpg" style="width: 200px; height: auto;">
+                        </tr>
+                        <tr>
+                            <td>Utilisable pour :</td>
+                            <td>Cartouche plastique [300mL Ø51mm]</td>
+                            <td>Tube aluminium pour cartouche, poche et sceau [600mL Ø51mm]</td>
+                            <td>Cartouche plastique [300mL Ø51mm]</td>
+                        </tr>
+                        <tr>
+                            <td>Holder</td>
+                            <td>
+                                <img src="${holderAData.img}" style="width: 150px; height: auto;"><br>${holderAData.ref}
+                            </td>
+                            <td>
+                                <img src="${holderBData.img}" style="width: 150px; height: auto;"><br>${holderBData.ref}
+                            </td>
+                            <td>
+                                <img src="${holderAData.img}" style="width: 150px; height: auto;"><br>${holderAData.ref}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Type de piston compris</td>
+                            <td>
+                                <div class="piston-info">
+                                    Piston A 142071-2 (pour cartouche)
+                                    <img src="https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/3048_PNG_web/142071-2_C1C0.png" alt="Piston A" style="width: 50px; height: auto;">
+                                </div>
+                            </td>
+                            <td>
+                                <div class="piston-info">
+                                    Piston A 142071-2 (pour cartouche)
+                                    <img src="https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/3048_PNG_web/142071-2_C1C0.png" alt="Piston A" style="width: 50px; height: auto;">
+                                </div>
+                                <div class="piston-info">
+                                    Piston B 142072-0 (pour poche)
+                                    <img src="https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/30410_JPG_zoom/142072-0_C1C0.jpg" alt="Piston B" style="width: 50px; height: auto;">
+                                </div>
+                                <div class="piston-info">
+                                    Piston C 123221-8 (pour sceau)
+                                    <img src="https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/30410_JPG_zoom/123221-8_C1C0.jpg" alt="Piston C" style="width: 50px; height: auto;">
+                                </div>
+                            </td>
+                            <td>
+                                <div class="piston-info">
+                                    Piston A 142071-2 (pour cartouche)
+                                    <img src="https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/3048_PNG_web/142071-2_C1C0.png" alt="Piston A" style="width: 50px; height: auto;">
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Batterie</td>
+                            <td>2 batteries 2Ah 12V</td>
+                            <td>2 batteries 2Ah 12V</td>
+                            <td>Sans batterie</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function showLXT18V() {
+            const tableDiv = document.getElementById('machineTable');
+            tableDiv.classList.remove('hidden');
+            const holderAData = partDetails['Holder A'];
+
+            tableDiv.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>DCG180RY</th>
+                            <th>DCG180Z</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Visuel</td>
+                            <td> <img src="https://fi.makitamedia.com/images/3_Makita/301_machines/3011_a_GS1/30120_JPG_zoom/DCG180RY_C2C0.jpg" style="width: 200px; height: auto;">
+                            <td> <img src="https://fi.makitamedia.com/images/3_Makita/301_machines/3011_a_GS1/30120_JPG_zoom/DCG180Z_C2L0.jpg" style="width: 200px; height: auto;">
+                        </tr>
+                        <tr>
+                            <td>Utilisable pour :</td>
+                            <td>Cartouche plastique [300mL Ø51mm]</td>
+                            <td>Cartouche plastique [300mL Ø51mm]</td>
+                        </tr>
+                        <tr>
+                            <td>Holder</td>
+                            <td>
+                                <img src="${holderAData.img}" style="width: 150px; height: auto;"><br>${holderAData.ref}
+                            </td>
+                            <td>
+                                <img src="${holderAData.img}" style="width: 150px; height: auto;"><br>${holderAData.ref}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Type de piston compris</td>
+                            <td>
+                                <div class="piston-info">
+                                    Piston A 142071-2 (pour cartouche)
+                                    <img src="https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/3048_PNG_web/142071-2_C1C0.png" alt="Piston A" style="width: 50px; height: auto;">
+                                </div>
+                            </td>
+                            <td>
+                                <div class="piston-info">
+                                    Piston A 142071-2 (pour cartouche)
+                                    <img src="https://fi.makitamedia.com/images/3_Makita/304_accessories_GS1/3048_PNG_web/142071-2_C1C0.png" alt="Piston A" style="width: 50px; height: auto;">
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Batterie</td>
+                            <td>1 batterie 1.5Ah 18V</td>
+                            <td>Sans batterie</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function showXGT40V() {
+            const tableDiv = document.getElementById('machineTable');
+            tableDiv.classList.remove('hidden');
+            tableDiv.innerHTML = `<p class="centered-message">Pas de pistolet à mastic 40V XGT disponible pour le moment.</p>`;
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert(`"${text}" a été copié dans le presse-papiers !`);
+            }).catch(err => {
+                console.error('Erreur lors de la copie: ', err);
+            });
+        }
+
+        function showCartoucheOptions() {
+            const optionsDiv = document.getElementById('usageOptions');
+            optionsDiv.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Référence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cartouche standard Ø51mm 300mL</td>
+                            <td>196351-8 <button class="copy-button" onclick="copyToClipboard('196351-8')">Copier</button></td>
+                        </tr>
+                        <tr>
+                            <td>Cartouche standard Ø51mm 400mL</td>
+                            <td>1911T5-8 <button class="copy-button" onclick="copyToClipboard('1911T5-8')">Copier</button></td>
+                        </tr>
+                        <tr>
+                            <td>Cartouche standard Ø51mm 600mL</td>
+                            <td>1911T4-0 <button class="copy-button" onclick="copyToClipboard('1911T4-0')">Copier</button></td>
+                        </tr>
+                        <tr>
+                            <td>Cartouche grand format Ø65mm 800mL</td>
+                            <td>197195-9 <button class="copy-button" onclick="copyToClipboard('197195-9')">Copier</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+            optionsDiv.classList.remove('hidden');
+        }
+
+        function showBoudinPocheOptions() {
+            const optionsDiv = document.getElementById('usageOptions');
+            optionsDiv.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Référence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Poche standard Ø51mm 400mL</td>
+                            <td>1911T5-8 <button class="copy-button" onclick="copyToClipboard('1911T5-8')">Copier</button></td>
+                        </tr>
+                        <tr>
+                            <td>Poche standard Ø51mm 600mL</td>
+                            <td>1911T4-0 <button class="copy-button" onclick="copyToClipboard('1911T4-0')">Copier</button></td>
+                        </tr>
+                        <tr>
+                            <td>Poche grand format Ø65mm 800mL</td>
+                            <td>197195-9 <button class="copy-button" onclick="copyToClipboard('197195-9')">Copier</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+            optionsDiv.classList.remove('hidden');
+        }
+
+        function showSceauVracOptions() {
+            const optionsDiv = document.getElementById('usageOptions');
+            optionsDiv.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Référence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cylindre Ø51mm 400mL</td>
+                            <td>1911T5-8 <button class="copy-button" onclick="copyToClipboard('1911T5-8')">Copier</button></td>
+                        </tr>
+                        <tr>
+                            <td>Cylindre grand format Ø51mm 600mL</td>
+                            <td>1911T4-0 <button class="copy-button" onclick="copyToClipboard('1911T4-0')">Copier</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+            optionsDiv.classList.remove('hidden');
+        }
+
+        // Add event listeners after the DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', (event) => {
+            document.getElementById('btn12VCXT').addEventListener('click', showCXT12V);
+            document.getElementById('btn18VLXT').addEventListener('click', showLXT18V);
+            document.getElementById('btn40VXGT').addEventListener('click', showXGT40V);
+        });
+    </script>
+</body>
+</html>
