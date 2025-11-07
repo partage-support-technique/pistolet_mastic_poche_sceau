@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -574,6 +575,21 @@
                     ["Joint pour buse type C", "Rubber ring for holder joint C"],
                     ["Buse type C", "Nozzle for holder joint C"]
                 ];
+                // --- Modifications personnalisées ---
+                data = [
+                    ["Contenance", "800mL"],
+                    ["Holder joint C avec plaque (bague à visser)", "Holder joint C complete (Holder joint C + Plate)"],
+                    ["Black rod (crémaillère 53 dents)", "Black rod (53)"],
+                    ["Piston", ["Piston D de série", "Piston E 143222-0 optionnel pour poche"]],
+                    ["Holder C (cylindre)", "Holder C"],
+                    ["Holder joint C (au bout du cylindre à visser)", "Holder joint C"],
+                    ["Joint pour buse type C", "Rubber ring for holder joint C"],
+                    ["Buse type C", "Nozzle for holder joint C"]
+                ];
+                // Mise à jour des références pour option poche
+                partDetails["Rubber ring for holder joint C"].ref = "424732-9 optionnel pour poche";
+                partDetails["Nozzle for holder joint C"].ref = "455960-5 optionnel pour poche";
+
             } else if (partType === '1911T5-8 - Type D [Ø51mm 400mL]') {
                 data = [
                     ["Contenance", "400mL"],
